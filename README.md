@@ -17,10 +17,12 @@ new source (keeps their persona). For a genuinely new character, add a `Persona`
 
 ## Setup
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 
-cp .env.example .env      # then paste your free Groq key from https://console.groq.com/keys
 ```
 
 ## Run
