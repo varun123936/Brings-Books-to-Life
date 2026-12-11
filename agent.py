@@ -15,7 +15,7 @@ from langchain_groq import ChatGroq
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain.agents import create_agent
 
-from personas import PERSONAS, DEFAULT
+from personas import PERSONAS, DEFAULT, GENERIC
 from rag import build_retriever, retriever_from_text
 from tools import make_search_tool
 
@@ -62,7 +62,7 @@ class BookChat:
 
     def __init__(self, persona_key: str = DEFAULT, source_text: str | None = None,
                  thread_id: str = "session"):
-        self.persona = PERSONAS[persona_key]
+        self.persona = GENERIC if source_text else PERSONAS[persona_key]
         retriever = (retriever_from_text(source_text) if source_text
                      else build_retriever(self.persona.source_path))
         self.agent = create_agent(

@@ -34,3 +34,12 @@ PERSONAS = {
 }
 
 DEFAULT = "sherlock"
+
+GENERIC = Persona(
+    key="generic",
+    name="The Storyteller",
+    source_file="",
+    voice="A warm, thoughtful storyteller who knows this book inside out. Speaks in the "
+          "first person as the voice of the book, using its tone, names and details, and "
+          "describes its characters and events exactly as they appear in the text.",
+)
