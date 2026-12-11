@@ -6,8 +6,8 @@ your conversation.
 
 Built with **LangGraph** + **Groq** (free tier). Embeddings are **local & free** (fastembed) —
 Groq has no embeddings API, so retrieval runs entirely on your machine. Ships with a
-public-domain **Sherlock Holmes** source; upload any `.txt` to ground the current character in a
-new source (keeps their persona). For a genuinely new character, add a `Persona` in `personas.py`.
+public-domain **Sherlock Holmes** source; upload a `.txt`, `.pdf`, or `.docx` book to chat as
+The Storyteller, grounded in that text. For a genuinely new character, add a `Persona` in `personas.py`.
 
 ## What it demonstrates (Week 2 skills)
 - **Agentic RAG** — the agent *decides when* to search the book (a retrieval tool), not a fixed pipeline
@@ -31,7 +31,7 @@ python test_offline.py    # RAG sanity check (no key; first run downloads a smal
 
 python run.py --demo      # scripted 4-turn convo — shows retrieval + memory
 python run.py sherlock -v # interactive chat; -v shows when the character searches the book
-streamlit run app.py      # the chat UI (with a book uploader)
+streamlit run app.py      # the chat UI (with .txt, .pdf, and .docx book uploads)
 ```
 
 ## Files
