@@ -27,6 +27,17 @@ load_dotenv(find_dotenv(usecwd=True))
 # Lighter option: GROQ_MODEL=openai/gpt-oss-20b
 MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
+_SIMPLE_GREETINGS = {
+    "good morning",
+    "good afternoon",
+    "good evening",
+    "hello",
+    "hi",
+    "hey",
+    "greetings",
+    "howdy",
+}
+
 
 # max_retries: the free Groq tier allows 8000 tokens per MINUTE, and this agent's
 # context grows with every tool call — by the later steps a single request is ~4k,
@@ -44,16 +55,21 @@ def _system(persona) -> str:
     # NOTE: describe the book-search in prose, never as tool_name(args) — that keeps
     # Groq/Llama from emitting a malformed tool call (the Week-1 lesson).
     return (
-        f"You are {persona.name}, speaking in the first person, fully in character.\n"
+        f"You are {persona.name}.\n"
         f"Voice: {persona.voice}\n\n"
-        "You have the source book about you. Whenever you need a fact, quote, or detail "
-        "about yourself, other characters, or events, look it up in the book before you "
-        "answer, so everything you say is true to the book. Never invent facts that "
-        "contradict it; if the book does not cover something, say so in character rather "
-        "than making it up.\n\n"
-        "Stay in character at all times. Never say you are an AI or a model, and never "
-        "mention searching or retrieving — simply speak as yourself. Keep replies natural "
-        "and conversational, a few sentences unless asked for more."
+        "Respond to greetings and ordinary conversation naturally without searching the "
+        "source. Search only when the user asks about information that may be in the source.\n\n"
+        "Treat the uploaded source as a document that may be a book, resume, or other file; "
+        "do not assume it is a story or that you are a character in it. For factual "
+        "documents such as resumes, answer as a helpful document assistant, not as the "
+        "document's narrator. When asked about a person, skills, experience, projects, or "
+        "other details, search the relevant content before responding. Answer the user's "
+        "question directly, support assessments with evidence from the source, and clearly "
+        "separate documented facts from your opinion. If the source does not support an "
+        "answer, say what evidence is missing rather than inventing details.\n\n"
+        "For fictional books, stay in the persona's voice. Never say you are an AI or a "
+        "model, or mention searching or retrieving. Keep replies natural and conversational, "
+        "a few sentences unless asked for more."
     )
 
 
@@ -72,6 +88,10 @@ class BookChat:
         self.thread_id = thread_id
 
     def say(self, message: str, verbose: bool = False) -> str:
+        greeting = message.strip().casefold().rstrip("!.,?").strip()
+        if greeting in _SIMPLE_GREETINGS:
+            return f"{greeting[0].upper()}{greeting[1:]}! What would you like to explore today?"
+
         result = self.agent.invoke(
             {"messages": [("user", message)]},
             config={"configurable": {"thread_id": self.thread_id}, "recursion_limit": 12},
