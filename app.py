@@ -51,8 +51,14 @@ if "chat" not in st.session_state:
     st.session_state.chat = BookChat(DEFAULT)
     st.session_state.history = []
 
-for role, text in st.session_state.history:
-    st.chat_message(role).write(text)
+for entry in st.session_state.history:
+    role, text = entry[:2]
+    tool_used = entry[2] if len(entry) > 2 else None
+    with st.chat_message(role):
+        if role == "assistant" and tool_used is not None:
+            status = "🔎 Searched the source document" if tool_used else "💬 Answered without source search"
+            st.caption(status)
+        st.write(text)
 
 if prompt := st.chat_input(f"Say something to {st.session_state.chat.persona.name}…"):
     st.session_state.history.append(("user", prompt))
@@ -60,5 +66,13 @@ if prompt := st.chat_input(f"Say something to {st.session_state.chat.persona.nam
     with st.chat_message("assistant"):
         with st.spinner("thinking in character…"):
             reply = st.session_state.chat.say(prompt)
+        status = (
+            "🔎 Searched the source document"
+            if st.session_state.chat.last_tool_used
+            else "💬 Answered without source search"
+        )
+        st.caption(status)
         st.write(reply)
-    st.session_state.history.append(("assistant", reply))
+    st.session_state.history.append(
+        ("assistant", reply, st.session_state.chat.last_tool_used)
+    )

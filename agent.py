@@ -88,10 +88,12 @@ class BookChat:
             system_prompt=_system(self.persona), checkpointer=InMemorySaver(),
         )
         self.thread_id = thread_id
+        self.last_tool_used = False
 
     def say(self, message: str, verbose: bool = False) -> str:
         greeting = message.strip().casefold().rstrip("!.,?").strip()
         if greeting in _SIMPLE_GREETINGS:
+            self.last_tool_used = False
             return f"{greeting[0].upper()}{greeting[1:]}! What would you like to explore today?"
 
         result = self.agent.invoke(
@@ -99,6 +101,13 @@ class BookChat:
             config={"configurable": {"thread_id": self.thread_id}, "recursion_limit": 12},
         )
         messages = result["messages"]
+        last_user_index = next(
+            (i for i in range(len(messages) - 1, -1, -1)
+             if getattr(messages[i], "type", None) == "human"),
+            -1,
+        )
+        turn_messages = messages[last_user_index + 1:] if last_user_index >= 0 else []
+        self.last_tool_used = any(getattr(m, "tool_calls", None) for m in turn_messages)
         if verbose:
             _print_trace(messages[-6:])
         return messages[-1].content
